@@ -1,0 +1,35 @@
+name: Verify Ninja replacement
+on:
+  push:
+    branches: ['tmp/ci-*']
+permissions:
+  contents: read
+jobs:
+  ninja:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.10'}
+          - {os: ubuntu-latest, python: '3.15'}
+          - {os: ubuntu-26.04-arm, python: '3.14'}
+          - {os: macos-latest, python: '3.14'}
+          - {os: macos-26-intel, python: '3.14'}
+          - {os: windows-latest, python: '3.14'}
+          - {os: windows-11-arm, python: '3.14'}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Run the proposed install command
+        shell: bash
+        run: |
+          cmd=$(python -c "from pathlib import Path; import re; s=Path('.github/workflows/tests.yml').read_text(); print(re.search(r'- name: Install Ninja\s+run: (.+)', s).group(1))")
+          eval "$cmd"
+          ninja --version
+          python -m pip install pytest
+          python -m pytest
