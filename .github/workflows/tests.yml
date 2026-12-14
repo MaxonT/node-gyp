@@ -140,7 +140,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           allow-prereleases: true
-      - uses: seanmiddleditch/gha-setup-ninja@3b1f8f94a2f8254bd26914c4ab9474d4f0015f67 # v6
+      - name: Install Ninja
+        run: python -m pip install ninja==1.13.2
       - name: Install wasi-sdk (Windows)
         shell: pwsh
         if: runner.os == 'Windows'
